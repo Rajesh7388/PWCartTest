@@ -26,8 +26,8 @@ test('Test 4',async ({page})=>{
 
 test('Test 7', async ({ page }) => {
     await page.goto('https://the-internet.herokuapp.com/challenging_dom');
-    const bluecolor = page.getByRole('link',{name: 'blue'});
-    await expect(bluecolor).toBeVisible();
+    const barLink = page.getByRole('link', { name: 'bar' });
+    await expect(barLink).toBeVisible();
 });
 
 test('Test 8', async ({ page }) => {
@@ -51,16 +51,24 @@ test('Test 9', async ({page})=> {
     await expect(slb).toBeVisible()
 })
 
-test('Test 10', async ({page})=>{
-    await page.goto("https://www.saucedemo.com/");
+test('Test 10', async ({ page }) => {
+
+    await page.goto('https://www.saucedemo.com/');
+
     await page.locator('#user-name').fill('standard_user');
     await page.locator('#password').fill('secret_sauce');
-    await page.getByRole('button', { name: 'Login' }).click();
+    await page.locator('#login-button').click();
+
     await expect(page).toHaveURL(/inventory.html/);
-    const buttons = await page.getByRole("button",{name:'Add to cart'}).all()
-    for (const button of buttons)
-    {
-        await button.click()
+
+    const items = await page.locator('.inventory_item').all();
+
+    expect(items.length).toBe(6);
+
+    for (const item of items) {
+        await item.getByRole('button', { name: 'Add to cart' }).click();
     }
-    await expect(page.locator('.shopping_cart_badge')).toHaveText('6')
-})
+
+    await expect(page.locator('.shopping_cart_badge')).toHaveText('6');
+
+});
