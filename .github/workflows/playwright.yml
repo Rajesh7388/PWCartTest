@@ -32,6 +32,8 @@ jobs:
 
       - name: Run Playwright tests
         run: npx playwright test --shard=${{ matrix.shard }}/2
+        env:
+          PLAYWRIGHT_BLOB_OUTPUT_NAME: report-node-${{ matrix.node-version }}-shard-${{ matrix.shard }}.zip
 
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}
@@ -61,7 +63,7 @@ jobs:
         with:
           path: all-blob-reports
           pattern: blob-report-node-*-shard-*
-          
+          merge-multiple: true
       - name: Merge Reports
         run: npx playwright merge-reports --reporter html ./all-blob-reports
 
