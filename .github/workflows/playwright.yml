@@ -36,6 +36,38 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}
         with:
-          name: playwright-report-node-${{ matrix.node-version }}-shard-${{ matrix.shard }}
+          name: blob-report-node-${{ matrix.node-version }}-shard-${{ matrix.shard }}
+          path: blob-report/
+          retention-days: 1
+  merge-reports:
+    if: ${{ !cancelled() && needs.test.result == 'success' }}
+    needs: [test]
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Download Blob Reports
+        uses: actions/download-artifact@v4
+        with:
+          path: all-blob-reports
+          pattern: blob-report-node-*-shard-*
+          
+      - name: Merge Reports
+        run: npx playwright merge-reports --reporter html ./all-blob-reports
+
+      - name: Upload Combined HTML Report
+        uses: actions/upload-artifact@v4
+        with:
+          name: combined-playwright-report
           path: playwright-report/
           retention-days: 30
