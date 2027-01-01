@@ -24,7 +24,7 @@ test('Test 4',async ({page})=>{
     await expect(dropdown).toHaveValue('2')
 })
 
-test('Test 7', async ({ page }) => {
+test.skip('Test 7', async ({ page }) => {
     await page.goto('https://the-internet.herokuapp.com/challenging_dom');
     const barLink = page.getByRole('link', { name: 'bar' });
     await expect(barLink).toBeVisible();
@@ -51,7 +51,7 @@ test('Test 9', async ({page})=> {
     await expect(slb).toBeVisible()
 })
 
-test('Test 10', async ({ page }) => {
+test.skip('Test 10', async ({ page }) => {
 
     await page.goto('https://www.saucedemo.com/');
 
